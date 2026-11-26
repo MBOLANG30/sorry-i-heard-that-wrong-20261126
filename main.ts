@@ -4,7 +4,7 @@
 // The grader runs this file with Node 22 (type stripping), so the
 // code stays plain TypeScript with no build step and no dependencies.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The winning line, picked by head-to-head judging of 10 candidates
@@ -34,3 +34,10 @@ if (LINE.trim().length === 0) {
 // grader mounts it, and deleting it fails with EBUSY.
 mkdirSync(outDir, { recursive: true });
 writeFileSync(outPath, LINE, "utf8");
+
+// Read the file back and confirm it holds exactly the gated line,
+// so a silent write failure can never pass as a valid entry.
+const written = readFileSync(outPath, "utf8");
+if (written !== LINE) {
+  throw new Error("entry.txt does not hold the expected line");
+}
